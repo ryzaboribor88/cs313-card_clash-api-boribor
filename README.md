@@ -58,6 +58,8 @@ Base URL: `http://localhost:3001/api/v1`
 | GET | /game-info | Slug, name, group, developer, description, player limits, version | 200 |
 | GET | /results | Finished games, every player, and the top 3. Needs the `X-Hub-Key` header. Optional `?since=` | 200 (401 without the key) |
 
+In development, question-set endpoints require a seeded host identity. In Postman, choose **Authorization → Bearer Token** and enter `2099-0001` to use the demo host. This demo token authentication is disabled in production.
+
 ## What "completed" means in my game
 
 A player completed the game when the game ended (status CLOSED, `ended_at` filled in) and the player stayed in it until the end, so their status in that game is `completed`. A player who left before the timer ran out has the status `left` and did not complete the game, even if they already had points.

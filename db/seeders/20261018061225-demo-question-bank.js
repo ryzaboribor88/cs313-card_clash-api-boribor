@@ -34,8 +34,24 @@ module.exports = {
     const found = await select(queryInterface, 'SELECT id FROM question_sets WHERE title = :t', { t: SET_TITLE });
     if (found.length > 0) return; // already seeded: change nothing
 
+    const now = new Date();
+    const [host] = await select(
+      queryInterface,
+      'SELECT user_id FROM users WHERE school_id = :schoolId',
+      { schoolId: '2099-0001' }
+    );
+
     await queryInterface.bulkInsert('question_sets', [
-      { title: SET_TITLE, description: 'Fictitious demo questions for Card Clash.', subject: 'Science', grade_level: 'Grade 10' },
+      {
+        host_id: host.user_id,
+        title: SET_TITLE,
+        description: 'Fictitious demo questions for Card Clash.',
+        subject: 'Science',
+        grade_level: 'Grade 10',
+        is_public: false,
+        created_at: now,
+        updated_at: now,
+      },
     ]);
     const [set] = await select(queryInterface, 'SELECT id FROM question_sets WHERE title = :t', { t: SET_TITLE });
 

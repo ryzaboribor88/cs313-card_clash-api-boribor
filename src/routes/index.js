@@ -2,6 +2,9 @@
 const { Router } = require('express');
 
 const router = Router();
+const currentUser = require('../middlewares/current-user');
+
+router.use(currentUser);
 
 // Hub Contract endpoints
 router.use('/health', require('./health.routes'));
