@@ -3,6 +3,15 @@
 function errorHandler(err, req, res, next) {
   console.error(err);
 
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({
+      error: {
+        code: 'INVALID_JSON',
+        message: 'The request body is not valid JSON.',
+      },
+    });
+  }
+
   const status = err.status || 500;
   const isServerFault = status >= 500;
 

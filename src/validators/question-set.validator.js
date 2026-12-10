@@ -10,14 +10,14 @@ const title = () => body('title')
   .isString().withMessage('title must be text')
   .bail()
   .trim()
-  .isLength({ min: 3, max: 150 }).withMessage('title must be 3 to 150 characters long');
+  .isLength({ min: 3, max: 100 }).withMessage('title must be 3 to 100 characters long');
 
 const subject = () => body('subject')
   .optional({ values: 'null' })
   .isString().withMessage('subject must be text')
   .bail()
   .trim()
-  .isLength({ max: 60 }).withMessage('subject must be at most 60 characters long');
+  .isLength({ max: 50 }).withMessage('subject must be at most 50 characters long');
 
 const isPublic = () => body('is_public')
   .optional()

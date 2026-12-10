@@ -26,9 +26,25 @@ module.exports = {
     if (found.length > 0) return; // already seeded: change nothing
 
     const [set] = await select(queryInterface, 'SELECT id FROM question_sets WHERE title = :t', { t: SET_TITLE });
+    const [host] = await select(
+      queryInterface,
+      'SELECT user_id FROM users WHERE school_id = :schoolId',
+      { schoolId: '2099-0001' }
+    );
+    const now = new Date();
 
     await queryInterface.bulkInsert('game_sessions', [
-      { join_code: JOIN_CODE, question_set_id: set.id, mode: 'solo', status: 'CLOSED', started_at: START, ended_at: END },
+      {
+        join_code: JOIN_CODE,
+        question_set_id: set.id,
+        host_id: host.user_id,
+        mode: 'solo',
+        status: 'CLOSED',
+        started_at: START,
+        ended_at: END,
+        created_at: now,
+        updated_at: now,
+      },
     ]);
     const [session] = await select(queryInterface, 'SELECT id FROM game_sessions WHERE join_code = :code', { code: JOIN_CODE });
 
@@ -52,7 +68,15 @@ module.exports = {
 
     await queryInterface.bulkInsert(
       'players',
-      PLAYERS.map((p) => ({ session_id: session.id, nickname: p.nickname, token: p.token, status: p.playerStatus }))
+      PLAYERS.map((p) => ({
+        session_id: session.id,
+        user_id: userId[p.email],
+        nickname: p.nickname,
+        score: p.score,
+        last_seen_at: END,
+        created_at: START,
+        updated_at: END,
+      }))
     );
     const players = await select(queryInterface, 'SELECT id, nickname FROM players WHERE session_id = :id', { id: session.id });
     const playerId = Object.fromEntries(players.map((r) => [r.nickname, r.id]));

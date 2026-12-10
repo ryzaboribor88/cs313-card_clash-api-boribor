@@ -3,12 +3,14 @@ const repo = require('../repositories/question-set-repository');
 function notFound() {
   const e = new Error('question set not found');
   e.status = 404;
+  e.code = 'QUESTION_SET_NOT_FOUND';
   return e;
 }
 
 function forbidden() {
   const e = new Error('forbidden');
   e.status = 403;
+  e.code = 'FORBIDDEN';
   return e;
 }
 
@@ -37,13 +39,7 @@ async function get(id, user) {
 }
 
 async function create(data, user) {
-  const payload = {
-    host_id: user.user_id,
-    title: data.title,
-    subject: data.subject,
-    is_public: data.is_public ?? false,
-  };
-  return repo.create(payload);
+  return repo.create({ ...data, host_id: user.user_id });
 }
 
 async function update(id, changes, user) {
