@@ -10,14 +10,16 @@ async function currentUser(req, res, next) {
     });
   }
 
-  const schoolId = req.get('X-Demo-User');
-  if (!schoolId) {
+  const authorization = req.get('Authorization') || '';
+  const match = authorization.match(/^Bearer\s+(\S+)$/i);
+  const token = match?.[1];
+  if (!token) {
     req.user = null;
     return next();
   }
 
   try {
-    const user = await User.findOne({ where: { school_id: schoolId } });
+    const user = await User.findOne({ where: { school_id: token } });
     req.user = user ? user.get({ plain: true }) : null;
     return next();
   } catch (error) {
