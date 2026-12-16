@@ -581,7 +581,7 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:3001/api/v1"
+      "value": "http://127.0.0.1:3001/api/v1"
     },
     {
       "key": "hostToken",
