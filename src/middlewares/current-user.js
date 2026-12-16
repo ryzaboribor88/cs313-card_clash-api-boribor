@@ -1,3 +1,4 @@
+
 const { User } = require('../models');
 
 async function currentUser(req, res, next) {
@@ -10,17 +11,28 @@ async function currentUser(req, res, next) {
     });
   }
 
-  const authorization = req.get('Authorization') || '';
-  const match = authorization.match(/^Bearer\s+(\S+)$/i);
-  const token = match?.[1];
+  const token = req.get('X-Demo-User') || '';
+
+  console.log('REQUEST:', req.method, req.originalUrl);
+  console.log('HEADER:', req.headers['x-demo-user']);
+
   if (!token) {
     req.user = null;
     return next();
   }
 
   try {
-    const user = await User.findOne({ where: { school_id: token } });
-    req.user = user ? user.get({ plain: true }) : null;
+    const user = await User.findOne({
+      where: { school_id: token },
+    });
+
+    console.log(
+      'AUTH CHECK:',
+      token,
+      user ? user.role : 'USER NOT FOUND'
+    );
+
+    req.user = user || null;
     return next();
   } catch (error) {
     return next(error);
