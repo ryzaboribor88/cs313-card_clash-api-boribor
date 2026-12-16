@@ -1,7 +1,7 @@
+
 const { matchedData } = require('express-validator');
 const questionSetService = require('../services/question-set.service');
 
-// What a client is allowed to see of a question set.
 function toJson(questionSet) {
   return {
     id: questionSet.id,
@@ -14,8 +14,13 @@ function toJson(questionSet) {
 }
 
 async function list(req, res) {
-  const questionSets = await questionSetService.list(req.user);
-  res.status(200).json(questionSets.map(toJson));
+  const query = matchedData(req, { locations: ['query'] });
+  const result = await questionSetService.list(req.user, query);
+
+  res.status(200).json({
+    data: result.data.map(toJson),
+    meta: result.meta,
+  });
 }
 
 async function get(req, res) {
@@ -25,7 +30,7 @@ async function get(req, res) {
 }
 
 async function create(req, res) {
-  const data = matchedData(req, { locations: ['body'] }); // only fields that passed a rule
+  const data = matchedData(req, { locations: ['body'] });
   const questionSet = await questionSetService.create(data, req.user);
   res.status(201).json(toJson(questionSet));
 }

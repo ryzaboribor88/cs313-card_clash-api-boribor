@@ -1,4 +1,6 @@
+
 const repo = require('../repositories/question-set-repository');
+const { toOffset, envelope } = require('../utils/paginate');
 
 function notFound() {
   const e = new Error('question set not found');
@@ -26,9 +28,20 @@ function canView(qs, user) {
   return false;
 }
 
-async function list(user) {
-  if (isAdmin(user)) return repo.findAll();
-  return repo.findAllByHost(user.user_id);
+async function list(user, query = {}) {
+  const page = query.page || 1;
+  const limit = query.limit || 10;
+  const sort = query.sort || 'id';
+  const order = query.order || 'asc';
+  const { limit: pageLimit, offset } = toOffset({ page, limit });
+
+  const options = { limit: pageLimit, offset, sort, order };
+
+  const result = isAdmin(user)
+    ? await repo.findAll(options)
+    : await repo.findAllByHost(user.user_id, options);
+
+  return envelope(result.rows, result.count, { page, limit });
 }
 
 async function get(id, user) {
