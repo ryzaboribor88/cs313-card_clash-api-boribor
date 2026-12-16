@@ -1,8 +1,11 @@
+
 const sequelize = require('../config/db');
-const User = require('./user');
+const { DataTypes } = require('sequelize');
+
+const User = require('./user')(sequelize, DataTypes);
 const QuestionSet = require('./question-set.model');
 const GameSession = require('./game-session.model');
-const Player = require('./player.model')(sequelize, require('sequelize').DataTypes);
+const Player = require('./player.model')(sequelize, DataTypes);
 
 // Section 2 associations
 GameSession.hasMany(Player, { foreignKey: 'session_id' });

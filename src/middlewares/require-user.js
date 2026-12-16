@@ -1,3 +1,4 @@
+
 function requireUser(...allowedRoles) {
   const roles = new Set(allowedRoles.map((role) => role.toUpperCase()));
 
@@ -13,7 +14,8 @@ function requireUser(...allowedRoles) {
       });
     }
 
-    if (!roles.has(user.role.toUpperCase())) {
+    // No allowed roles means any authenticated user is accepted.
+    if (roles.size > 0 && !roles.has(user.role.toUpperCase())) {
       return res.status(403).json({
         error: {
           code: 'FORBIDDEN',
@@ -22,7 +24,7 @@ function requireUser(...allowedRoles) {
       });
     }
 
-    next();
+    return next();
   };
 }
 
