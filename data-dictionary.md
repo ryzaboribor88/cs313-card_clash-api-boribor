@@ -1,246 +1,247 @@
 # Data Dictionary
 
-Generated from project database migrations. Verify against the live database when available.
+Generated from Sequelize migration files on 2026-12-17.
 
-### `users`
-
-| Column | Type | Null | Default | Keys and rules | Description |
-|---|---|---|---|---|---|
-| `user_id` | INTEGER | No |  | PK; Auto increment | Stores registered accounts, identity, role, and authentication details. Field: user_id. |
-| `school_id` | VARCHAR(30) | No |  |  | Stores registered accounts, identity, role, and authentication details. Field: school_id. |
-| `full_name` | VARCHAR(100) | No |  |  | Stores registered accounts, identity, role, and authentication details. Field: full_name. |
-| `email` | VARCHAR(100) | No |  |  | Stores registered accounts, identity, role, and authentication details. Field: email. |
-| `role` | VARCHAR(20) | No | 'player' |  | Stores registered accounts, identity, role, and authentication details. Field: role. |
-| `created_at` | TIMESTAMP | No | Sequelize.fn('now') |  | Stores registered accounts, identity, role, and authentication details. Field: created_at. |
-| `password_hash` | VARCHAR(60) | Yes |  |  | Stores registered accounts, identity, role, and authentication details. Field: password_hash. |
-
-### `question_sets`
-
-| Column | Type | Null | Default | Keys and rules | Description |
-|---|---|---|---|---|---|
-| `id` | INTEGER | No |  | PK; Auto increment | Stores question collections created by hosts. Field: id. |
-| `host_id` | INTEGER | No |  | FK → users.user_id | Stores question collections created by hosts. Field: host_id. |
-| `title` | VARCHAR(100) | No |  |  | Stores question collections created by hosts. Field: title. |
-| `description` | TEXT | Yes |  |  | Stores question collections created by hosts. Field: description. |
-| `subject` | VARCHAR(50) | Yes |  |  | Stores question collections created by hosts. Field: subject. |
-| `grade_level` | VARCHAR(30) | Yes |  |  | Stores question collections created by hosts. Field: grade_level. |
-| `is_public` | BOOLEAN | No | false |  | Stores question collections created by hosts. Field: is_public. |
-| `created_at` | TIMESTAMP | No | Sequelize.NOW |  | Stores question collections created by hosts. Field: created_at. |
-| `updated_at` | TIMESTAMP | No | Sequelize.NOW |  | Stores question collections created by hosts. Field: updated_at. |
-| `cover_url` | VARCHAR(255) | Yes |  |  | Stores question collections created by hosts. Field: cover_url. |
-
-### `questions`
-
-| Column | Type | Null | Default | Keys and rules | Description |
-|---|---|---|---|---|---|
-| `id` | INTEGER | No |  | PK; Auto increment | Stores questions belonging to a question set. Field: id. |
-| `question_set_id` | INTEGER | No |  | FK → question_sets.id | Stores questions belonging to a question set. Field: question_set_id. |
-| `text` | TEXT | No |  |  | Stores questions belonging to a question set. Field: text. |
-| `type` | VARCHAR(20) | No |  |  | Stores questions belonging to a question set. Field: type. |
-| `time_limit_sec` | INTEGER | No | 30 |  | Stores questions belonging to a question set. Field: time_limit_sec. |
-| `difficulty` | VARCHAR(10) | No |  |  | Stores questions belonging to a question set. Field: difficulty. |
-
-### `choices`
-
-| Column | Type | Null | Default | Keys and rules | Description |
-|---|---|---|---|---|---|
-| `id` | INTEGER | No |  | PK; Auto increment | Stores answer choices for questions. Field: id. |
-| `question_id` | INTEGER | No |  | FK → questions.id | Stores answer choices for questions. Field: question_id. |
-| `choice_index` | INTEGER | No |  |  | Stores answer choices for questions. Field: choice_index. |
-| `choice_text` | TEXT | No |  |  | Stores answer choices for questions. Field: choice_text. |
-| `is_correct` | BOOLEAN | No | false |  | Stores answer choices for questions. Field: is_correct. |
-
-### `power_cards`
-
-| Column | Type | Null | Default | Keys and rules | Description |
-|---|---|---|---|---|---|
-| `id` | INTEGER | No |  | PK; Auto increment | Stores special power cards and their effects. Field: id. |
-| `name` | VARCHAR(50) | No |  |  | Stores special power cards and their effects. Field: name. |
-| `type` | VARCHAR(20) | No |  |  | Stores special power cards and their effects. Field: type. |
-| `description` | TEXT | Yes |  |  | Stores special power cards and their effects. Field: description. |
-| `effect` | VARCHAR(50) | No |  |  | Stores special power cards and their effects. Field: effect. |
-
-### `game_sessions`
-
-| Column | Type | Null | Default | Keys and rules | Description |
-|---|---|---|---|---|---|
-| `id` | INTEGER | No |  | PK; Auto increment | Stores game sessions, join codes, and session status. Field: id. |
-| `join_code` | VARCHAR(6) | No |  |  | Stores game sessions, join codes, and session status. Field: join_code. |
-| `question_set_id` | INTEGER | No |  | FK → question_sets.id | Stores game sessions, join codes, and session status. Field: question_set_id. |
-| `host_id` | INTEGER | No |  | FK → users.user_id | Stores game sessions, join codes, and session status. Field: host_id. |
-| `mode` | VARCHAR(10) | No |  |  | Stores game sessions, join codes, and session status. Field: mode. |
-| `status` | VARCHAR(20) | No | 'LOBBY' |  | Stores game sessions, join codes, and session status. Field: status. |
-| `started_at` | TIMESTAMP | Yes |  |  | Stores game sessions, join codes, and session status. Field: started_at. |
-| `ended_at` | TIMESTAMP | Yes |  |  | Stores game sessions, join codes, and session status. Field: ended_at. |
-| `current_question_index` | INTEGER | No | 0 |  | Stores game sessions, join codes, and session status. Field: current_question_index. |
-| `created_at` | TIMESTAMP | No | Sequelize.NOW |  | Stores game sessions, join codes, and session status. Field: created_at. |
-| `updated_at` | TIMESTAMP | No | Sequelize.NOW |  | Stores game sessions, join codes, and session status. Field: updated_at. |
-
-### `seat`
-
-| Column | Type | Null | Default | Keys and rules | Description |
-|---|---|---|---|---|---|
-| `id` | INTEGER | No |  | PK; Auto increment | Stores player seating information in a game. Field: id. |
-| `game` | INTEGER | No |  | FK → game_sessions.id | Stores player seating information in a game. Field: game. |
-| `user_id` | INTEGER | No |  | FK → users.user_id | Stores player seating information in a game. Field: user_id. |
-| `nickname` | VARCHAR(30) | No |  |  | Stores player seating information in a game. Field: nickname. |
-| `score` | INTEGER | No | 0 |  | Stores player seating information in a game. Field: score. |
-| `seat_number` | INTEGER | Yes |  |  | Stores player seating information in a game. Field: seat_number. |
-| `joined_at` | TIMESTAMP | No | Sequelize.fn('now') |  | Stores player seating information in a game. Field: joined_at. |
-
-### `players`
-
-| Column | Type | Null | Default | Keys and rules | Description |
-|---|---|---|---|---|---|
-| `id` | INTEGER | No |  | PK; Auto increment | Stores players who joined a game session. Field: id. |
-| `session_id` | INTEGER | No |  | FK → game_sessions.id | Stores players who joined a game session. Field: session_id. |
-| `user_id` | INTEGER | No |  | FK → users.user_id | Stores players who joined a game session. Field: user_id. |
-| `nickname` | VARCHAR(30) | No |  |  | Stores players who joined a game session. Field: nickname. |
-| `score` | INTEGER | No | 0 |  | Stores players who joined a game session. Field: score. |
-| `last_seen_at` | TIMESTAMP | No | Sequelize.NOW |  | Stores players who joined a game session. Field: last_seen_at. |
-| `created_at` | TIMESTAMP | No | Sequelize.NOW |  | Stores players who joined a game session. Field: created_at. |
-| `updated_at` | TIMESTAMP | No | Sequelize.NOW |  | Stores players who joined a game session. Field: updated_at. |
-
-### `participants`
-
-| Column | Type | Null | Default | Keys and rules | Description |
-|---|---|---|---|---|---|
-| `id` | INTEGER | No |  | PK; Auto increment | Stores solo players or teams participating in a session. Field: id. |
-| `session_id` | INTEGER | No |  | FK → game_sessions.id | Stores solo players or teams participating in a session. Field: session_id. |
-| `type` | VARCHAR(10) | No |  |  | Stores solo players or teams participating in a session. Field: type. |
-| `name` | VARCHAR(50) | No |  |  | Stores solo players or teams participating in a session. Field: name. |
-| `score` | INTEGER | No | 0 |  | Stores solo players or teams participating in a session. Field: score. |
-| `hp` | INTEGER | No | 3 |  | Stores solo players or teams participating in a session. Field: hp. |
-| `revival_count` | INTEGER | No | 0 |  | Stores solo players or teams participating in a session. Field: revival_count. |
-| `status` | VARCHAR(20) | No | 'active' |  | Stores solo players or teams participating in a session. Field: status. |
-
-### `participant_members`
-
-| Column | Type | Null | Default | Keys and rules | Description |
-|---|---|---|---|---|---|
-| `id` | INTEGER | No |  | PK; Auto increment | Links players to team participants. Field: id. |
-| `participant_id` | INTEGER | No |  | FK → participants.id | Links players to team participants. Field: participant_id. |
-| `player_id` | INTEGER | No |  | FK → players.id | Links players to team participants. Field: player_id. |
-
-### `decks`
-
-| Column | Type | Null | Default | Keys and rules | Description |
-|---|---|---|---|---|---|
-| `id` | INTEGER | No |  | PK; Auto increment | Stores card decks assigned to participants. Field: id. |
-| `participant_id` | INTEGER | No |  | FK → participants.id | Stores card decks assigned to participants. Field: participant_id. |
-| `status` | VARCHAR(20) | No | 'active' |  | Stores card decks assigned to participants. Field: status. |
-
-### `question_cards`
-
-| Column | Type | Null | Default | Keys and rules | Description |
-|---|---|---|---|---|---|
-| `id` | INTEGER | No |  | PK; Auto increment | Links questions to their card point values. Field: id. |
-| `question_id` | INTEGER | No |  | FK → questions.id | Links questions to their card point values. Field: question_id. |
-| `difficulty` | VARCHAR(10) | No |  |  | Links questions to their card point values. Field: difficulty. |
-| `team_points` | INTEGER | No |  |  | Links questions to their card point values. Field: team_points. |
-| `solo_points` | INTEGER | No |  |  | Links questions to their card point values. Field: solo_points. |
-
-### `cards`
-
-| Column | Type | Null | Default | Keys and rules | Description |
-|---|---|---|---|---|---|
-| `id` | INTEGER | No |  | PK; Auto increment | Stores playable cards in participant decks. Field: id. |
-| `deck_id` | INTEGER | No |  | FK → decks.id | Stores playable cards in participant decks. Field: deck_id. |
-| `color` | VARCHAR(10) | No |  |  | Stores playable cards in participant decks. Field: color. |
-| `card_type` | VARCHAR(10) | No |  |  | Stores playable cards in participant decks. Field: card_type. |
-| `position` | INTEGER | No |  |  | Stores playable cards in participant decks. Field: position. |
-| `status` | VARCHAR(20) | No | 'unrevealed' |  | Stores playable cards in participant decks. Field: status. |
-| `question_card_id` | INTEGER | Yes |  | FK → question_cards.id | Stores playable cards in participant decks. Field: question_card_id. |
-| `power_card_id` | INTEGER | Yes |  | FK → power_cards.id | Stores playable cards in participant decks. Field: power_card_id. |
-
-### `participant_power_cards`
-
-| Column | Type | Null | Default | Keys and rules | Description |
-|---|---|---|---|---|---|
-| `id` | INTEGER | No |  | PK; Auto increment | Tracks power cards acquired by participants. Field: id. |
-| `participant_id` | INTEGER | No |  | FK → participants.id | Tracks power cards acquired by participants. Field: participant_id. |
-| `power_card_id` | INTEGER | No |  | FK → power_cards.id | Tracks power cards acquired by participants. Field: power_card_id. |
-| `acquired_card_id` | INTEGER | Yes |  | FK → cards.id | Tracks power cards acquired by participants. Field: acquired_card_id. |
-| `status` | VARCHAR(20) | No | 'stored' |  | Tracks power cards acquired by participants. Field: status. |
-| `stored_at` | TIMESTAMP | No | Sequelize.fn('now') |  | Tracks power cards acquired by participants. Field: stored_at. |
-
-### `answers`
-
-| Column | Type | Null | Default | Keys and rules | Description |
-|---|---|---|---|---|---|
-| `id` | INTEGER | No |  | PK; Auto increment | Stores player answers and scoring changes. Field: id. |
-| `session_id` | INTEGER | No |  | FK → game_sessions.id | Stores player answers and scoring changes. Field: session_id. |
-| `card_id` | INTEGER | No |  | FK → cards.id | Stores player answers and scoring changes. Field: card_id. |
-| `participant_id` | INTEGER | No |  | FK → participants.id | Stores player answers and scoring changes. Field: participant_id. |
-| `player_id` | INTEGER | No |  | FK → players.id | Stores player answers and scoring changes. Field: player_id. |
-| `selected_choice` | INTEGER | No |  |  | Stores player answers and scoring changes. Field: selected_choice. |
-| `correct` | BOOLEAN | No | false |  | Stores player answers and scoring changes. Field: correct. |
-| `points_earned` | INTEGER | No | 0 |  | Stores player answers and scoring changes. Field: points_earned. |
-| `hp_change` | INTEGER | No | 0 |  | Stores player answers and scoring changes. Field: hp_change. |
-| `answered_at` | TIMESTAMP | No | Sequelize.fn('now') |  | Stores player answers and scoring changes. Field: answered_at. |
+Total tables detected: 20
 
 ### `aid_requests`
 
-| Column | Type | Null | Default | Keys and rules | Description |
-|---|---|---|---|---|---|
-| `id` | INTEGER | No |  | PK; Auto increment | Stores requests for assistance between participants. Field: id. |
-| `session_id` | INTEGER | No |  | FK → game_sessions.id | Stores requests for assistance between participants. Field: session_id. |
-| `requester_id` | INTEGER | No |  | FK → participants.id | Stores requests for assistance between participants. Field: requester_id. |
-| `target_id` | INTEGER | No |  | FK → participants.id | Stores requests for assistance between participants. Field: target_id. |
-| `status` | VARCHAR(20) | No | 'pending' |  | Stores requests for assistance between participants. Field: status. |
-| `expires_at` | TIMESTAMP | No |  |  | Stores requests for assistance between participants. Field: expires_at. |
+| Column | Type | Null | Keys and rules | Description |
+|---|---|---|---|---|
+| `id` | INTEGER | unspecified | PK; Auto increment | Unique identifier for the aid request. |
+| `session_id` | INTEGER | no | FK → game_sessions.id | Game session in which the aid request was created. |
+| `requester_id` | INTEGER | no | FK → participants.id | Participant requesting assistance. |
+| `target_id` | INTEGER | no | FK → participants.id | Participant targeted by the aid request. |
+| `status` | STRING(20) | no | | Current status of the aid request. |
+| `expires_at` | DATE | no | | Date and time when the aid request expires. |
 
-### `revivals`
+### `answers`
 
-| Column | Type | Null | Default | Keys and rules | Description |
-|---|---|---|---|---|---|
-| `id` | INTEGER | No |  | PK; Auto increment | Stores revival outcomes and point transfers. Field: id. |
-| `aid_request_id` | INTEGER | No |  | FK → aid_requests.id | Stores revival outcomes and point transfers. Field: aid_request_id. |
-| `aiding_participant_id` | INTEGER | No |  | FK → participants.id | Stores revival outcomes and point transfers. Field: aiding_participant_id. |
-| `outcome` | INTEGER | No |  |  | Stores revival outcomes and point transfers. Field: outcome. |
-| `revival_cost` | INTEGER | No | 100 |  | Stores revival outcomes and point transfers. Field: revival_cost. |
-| `points_before_revival` | INTEGER | No | 0 |  | Stores revival outcomes and point transfers. Field: points_before_revival. |
-| `points_retained` | INTEGER | No | 0 |  | Stores revival outcomes and point transfers. Field: points_retained. |
-| `points_transferred` | INTEGER | No | 0 |  | Stores revival outcomes and point transfers. Field: points_transferred. |
-| `processed_at` | TIMESTAMP | No | Sequelize.fn('now') |  | Stores revival outcomes and point transfers. Field: processed_at. |
+| Column | Type | Null | Keys and rules | Description |
+|---|---|---|---|---|
+| `id` | INTEGER | unspecified | PK; Auto increment | Unique identifier for the recorded answer. |
+| `session_id` | INTEGER | no | FK → game_sessions.id | Game session where the answer was submitted. |
+| `card_id` | INTEGER | no | FK → cards.id | Card associated with the answered question. |
+| `participant_id` | INTEGER | no | FK → participants.id | Participant who submitted the answer. |
+| `player_id` | INTEGER | no | FK → players.id | Player who submitted the answer. |
+| `selected_choice` | INTEGER | no | | Index of the answer choice selected by the player. |
+| `correct` | BOOLEAN | no | | Indicates whether the submitted answer is correct. |
+| `points_earned` | INTEGER | no | | Points earned from the submitted answer. |
+| `hp_change` | INTEGER | no | | Change in the participant's health points resulting from the answer. |
+| `answered_at` | DATE | no | | Date and time when the answer was submitted. |
 
-### `comeback_challenges`
+### `cards`
 
-| Column | Type | Null | Default | Keys and rules | Description |
-|---|---|---|---|---|---|
-| `id` | INTEGER | No |  | PK; Auto increment | Stores comeback challenges after revival. Field: id. |
-| `revival_id` | INTEGER | No |  | FK → revivals.id | Stores comeback challenges after revival. Field: revival_id. |
-| `participant_id` | INTEGER | No |  | FK → participants.id | Stores comeback challenges after revival. Field: participant_id. |
-| `time_limit_sec` | INTEGER | No | 20 |  | Stores comeback challenges after revival. Field: time_limit_sec. |
-| `points_lost` | INTEGER | No | 0 |  | Stores comeback challenges after revival. Field: points_lost. |
-| `points_recovered` | INTEGER | No | 0 |  | Stores comeback challenges after revival. Field: points_recovered. |
-| `status` | VARCHAR(20) | No | 'active' |  | Stores comeback challenges after revival. Field: status. |
-| `started_at` | TIMESTAMP | Yes |  |  | Stores comeback challenges after revival. Field: started_at. |
-| `ended_at` | TIMESTAMP | Yes |  |  | Stores comeback challenges after revival. Field: ended_at. |
+| Column | Type | Null | Keys and rules | Description |
+|---|---|---|---|---|
+| `id` | INTEGER | unspecified | PK; Auto increment | Unique identifier for the card. |
+| `deck_id` | INTEGER | no | FK → decks.id | Deck containing the card. |
+| `color` | STRING(10) | no | | Color assigned to the card. |
+| `card_type` | STRING(10) | no | | Category or type of the card. |
+| `position` | INTEGER | no | | Position of the card within its deck. |
+| `status` | STRING(20) | no | | Current status of the card. |
+| `question_card_id` | INTEGER | yes | FK → question_cards.id | Associated question card, when applicable. |
+| `power_card_id` | INTEGER | yes | FK → power_cards.id | Associated power card, when applicable. |
+
+### `choices`
+
+| Column | Type | Null | Keys and rules | Description |
+|---|---|---|---|---|
+| `id` | INTEGER | unspecified | PK; Auto increment | Unique identifier for the answer choice. |
+| `question_id` | INTEGER | no | FK → questions.id | Question to which the choice belongs. |
+| `choice_index` | INTEGER | no | | Position or index of the choice among the question's options. |
+| `choice_text` | TEXT | no | | Text displayed for the answer choice. |
+| `is_correct` | BOOLEAN | no | | Indicates whether the choice is the correct answer. |
 
 ### `comeback_cards`
 
-| Column | Type | Null | Default | Keys and rules | Description |
-|---|---|---|---|---|---|
-| `id` | INTEGER | No |  | PK; Auto increment | Stores questions used in comeback challenges. Field: id. |
-| `challenge_id` | INTEGER | No |  | FK → comeback_challenges.id | Stores questions used in comeback challenges. Field: challenge_id. |
-| `question_id` | INTEGER | No |  | FK → questions.id | Stores questions used in comeback challenges. Field: question_id. |
-| `fixed_points` | INTEGER | No | 100 |  | Stores questions used in comeback challenges. Field: fixed_points. |
-| `status` | VARCHAR(20) | No | 'pending' |  | Stores questions used in comeback challenges. Field: status. |
+| Column | Type | Null | Keys and rules | Description |
+|---|---|---|---|---|
+| `id` | INTEGER | unspecified | PK; Auto increment | Unique identifier for the comeback card. |
+| `challenge_id` | INTEGER | no | FK → comeback_challenges.id | Comeback challenge associated with the card. |
+| `question_id` | INTEGER | no | FK → questions.id | Question assigned to the comeback card. |
+| `fixed_points` | INTEGER | no | | Fixed points associated with the card. |
+| `status` | STRING(20) | no | | Current status of the comeback card. |
+
+### `comeback_challenges`
+
+| Column | Type | Null | Keys and rules | Description |
+|---|---|---|---|---|
+| `id` | INTEGER | unspecified | PK; Auto increment | Unique identifier for the comeback challenge. |
+| `revival_id` | INTEGER | no | FK → revivals.id | Revival record associated with the challenge. |
+| `participant_id` | INTEGER | no | FK → participants.id | Participant assigned to the comeback challenge. |
+| `time_limit_sec` | INTEGER | no | | Time limit for completing the challenge, in seconds. |
+| `points_lost` | INTEGER | no | | Points lost before or during the challenge. |
+| `points_recovered` | INTEGER | no | | Points recovered through the challenge. |
+| `status` | STRING(20) | no | | Current status of the comeback challenge. |
+| `started_at` | DATE | yes | | Date and time when the challenge started. |
+| `ended_at` | DATE | yes | | Date and time when the challenge ended. |
+
+### `decks`
+
+| Column | Type | Null | Keys and rules | Description |
+|---|---|---|---|---|
+| `id` | INTEGER | unspecified | PK; Auto increment | Unique identifier for the card deck. |
+| `participant_id` | INTEGER | no | FK → participants.id | Participant who owns or uses the deck. |
+| `status` | STRING(20) | no | | Current status of the deck. |
 
 ### `game_results`
 
-| Column | Type | Null | Default | Keys and rules | Description |
-|---|---|---|---|---|---|
-| `id` | INTEGER | No |  | PK; Auto increment | Stores final participant scores and game statistics. Field: id. |
-| `session_id` | INTEGER | No |  | FK → game_sessions.id | Stores final participant scores and game statistics. Field: session_id. |
-| `participant_id` | INTEGER | No |  | FK → participants.id | Stores final participant scores and game statistics. Field: participant_id. |
-| `final_score` | INTEGER | No | 0 |  | Stores final participant scores and game statistics. Field: final_score. |
-| `final_hp` | INTEGER | No | 0 |  | Stores final participant scores and game statistics. Field: final_hp. |
-| `correct_answers` | INTEGER | No | 0 |  | Stores final participant scores and game statistics. Field: correct_answers. |
-| `wrong_answers` | INTEGER | No | 0 |  | Stores final participant scores and game statistics. Field: wrong_answers. |
-| `power_cards_used` | INTEGER | No | 0 |  | Stores final participant scores and game statistics. Field: power_cards_used. |
-| `revivals_used` | INTEGER | No | 0 |  | Stores final participant scores and game statistics. Field: revivals_used. |
-| `comeback_points` | INTEGER | No | 0 |  | Stores final participant scores and game statistics. Field: comeback_points. |
-| `final_status` | VARCHAR(20) | No |  |  | Stores final participant scores and game statistics. Field: final_status. |
+| Column | Type | Null | Keys and rules | Description |
+|---|---|---|---|---|
+| `id` | INTEGER | unspecified | PK; Auto increment | Unique identifier for the game result record. |
+| `session_id` | INTEGER | no | FK → game_sessions.id | Game session associated with the result. |
+| `participant_id` | INTEGER | no | FK → participants.id | Participant whose result is recorded. |
+| `final_score` | INTEGER | no | | Participant's final score. |
+| `final_hp` | INTEGER | no | | Participant's remaining health points at the end of the game. |
+| `correct_answers` | INTEGER | no | | Total number of correctly answered questions. |
+| `wrong_answers` | INTEGER | no | | Total number of incorrectly answered questions. |
+| `power_cards_used` | INTEGER | no | | Number of power cards used by the participant. |
+| `revivals_used` | INTEGER | no | | Number of revivals used by the participant. |
+| `comeback_points` | INTEGER | no | | Points earned through comeback activities. |
+| `final_status` | STRING(20) | no | | Participant's final game status. |
 
+### `game_sessions`
+
+| Column | Type | Null | Keys and rules | Description |
+|---|---|---|---|---|
+| `id` | INTEGER | unspecified | PK; Auto increment | Unique identifier for the game session. |
+| `join_code` | STRING(6) | no | UNIQUE | Unique code used by players to join the session. |
+| `question_set_id` | INTEGER | no | FK → question_sets.id | Question set selected for the game session. |
+| `host_id` | INTEGER | no | FK → users.user_id | User who hosts the game session. |
+| `mode` | STRING(10) | no | | Game mode selected for the session. |
+| `status` | STRING(20) | no | | Current status of the game session. |
+| `started_at` | DATE | yes | | Date and time when the game session started. |
+| `ended_at` | DATE | yes | | Date and time when the game session ended. |
+| `current_question_index` | INTEGER | no | | Index of the current question in the session. |
+| `created_at` | DATE | no | | Date and time when the session record was created. |
+| `updated_at` | DATE | no | | Date and time when the session record was last updated. |
+
+### `participant_members`
+
+| Column | Type | Null | Keys and rules | Description |
+|---|---|---|---|---|
+| `id` | INTEGER | unspecified | PK; Auto increment | Unique identifier for the participant membership record. |
+| `participant_id` | INTEGER | no | FK → participants.id | Participant group associated with the membership. |
+| `player_id` | INTEGER | no | FK → players.id | Player included in the participant group. |
+
+### `participant_power_cards`
+
+| Column | Type | Null | Keys and rules | Description |
+|---|---|---|---|---|
+| `id` | INTEGER | unspecified | PK; Auto increment | Unique identifier for the participant's power card record. |
+| `participant_id` | INTEGER | no | FK → participants.id | Participant who owns the power card. |
+| `power_card_id` | INTEGER | no | FK → power_cards.id | Type of power card acquired. |
+| `acquired_card_id` | INTEGER | yes | FK → cards.id | Game card through which the power card was acquired, when applicable. |
+| `status` | STRING(20) | no | | Current status of the participant's power card. |
+| `stored_at` | DATE | no | | Date and time when the power card was stored. |
+
+### `participants`
+
+| Column | Type | Null | Keys and rules | Description |
+|---|---|---|---|---|
+| `id` | INTEGER | unspecified | PK; Auto increment | Unique identifier for the participant. |
+| `session_id` | INTEGER | no | FK → game_sessions.id | Game session in which the participant is registered. |
+| `type` | STRING(10) | no | | Indicates the participant category, such as an individual or team. |
+| `name` | STRING(50) | no | | Display name of the participant. |
+| `score` | INTEGER | no | | Participant's current game score. |
+| `hp` | INTEGER | no | | Participant's current health points. |
+| `revival_count` | INTEGER | no | | Number of revivals associated with the participant. |
+| `status` | STRING(20) | no | | Current participation or game status. |
+
+### `players`
+
+| Column | Type | Null | Keys and rules | Description |
+|---|---|---|---|---|
+| `id` | INTEGER | unspecified | PK; Auto increment | Unique identifier for the player record. |
+| `session_id` | INTEGER | no | FK → game_sessions.id | Game session joined by the player. |
+| `user_id` | INTEGER | no | FK → users.user_id | Registered user associated with the player. |
+| `nickname` | STRING(30) | no | | Name displayed for the player during the game. |
+| `score` | INTEGER | no | | Player's current score. |
+| `last_seen_at` | DATE | no | | Date and time when the player was last recorded as active. |
+| `created_at` | DATE | no | | Date and time when the player record was created. |
+| `updated_at` | DATE | no | | Date and time when the player record was last updated. |
+
+### `power_cards`
+
+| Column | Type | Null | Keys and rules | Description |
+|---|---|---|---|---|
+| `id` | INTEGER | unspecified | PK; Auto increment | Unique identifier for the power card type. |
+| `name` | STRING(50) | no | | Name of the power card. |
+| `type` | STRING(20) | no | | Category of the power card. |
+| `description` | TEXT | yes | | Optional explanation of the power card. |
+| `effect` | STRING(50) | no | | Effect or action associated with the power card. |
+
+### `question_cards`
+
+| Column | Type | Null | Keys and rules | Description |
+|---|---|---|---|---|
+| `id` | INTEGER | unspecified | PK; Auto increment | Unique identifier for the question card. |
+| `question_id` | INTEGER | no | FK → questions.id | Question assigned to the card. |
+| `difficulty` | STRING(10) | no | | Difficulty level of the question card. |
+| `team_points` | INTEGER | no | | Points awarded for the question in team mode. |
+| `solo_points` | INTEGER | no | | Points awarded for the question in solo mode. |
+
+### `question_sets`
+
+| Column | Type | Null | Keys and rules | Description |
+|---|---|---|---|---|
+| `id` | INTEGER | unspecified | PK; Auto increment | Unique identifier for the question set. |
+| `host_id` | INTEGER | no | FK → users.user_id | User who created or owns the question set. |
+| `title` | STRING(100) | no | | Title of the question set. |
+| `description` | TEXT | yes | | Optional description of the question set. |
+| `subject` | STRING(50) | yes | | Subject or academic area covered by the question set. |
+| `grade_level` | STRING(30) | yes | | Intended grade level for the question set. |
+| `is_public` | BOOLEAN | no | | Indicates whether the question set is publicly accessible. |
+| `created_at` | DATE | no | | Date and time when the question set was created. |
+| `updated_at` | DATE | no | | Date and time when the question set was last updated. |
+| `cover_url` | STRING(255) | yes | | Optional URL of the question set's cover image. |
+
+### `questions`
+
+| Column | Type | Null | Keys and rules | Description |
+|---|---|---|---|---|
+| `id` | INTEGER | unspecified | PK; Auto increment | Unique identifier for the question. |
+| `question_set_id` | INTEGER | no | FK → question_sets.id | Question set containing the question. |
+| `text` | TEXT | no | | Main text or content of the question. |
+| `type` | STRING(20) | no | | Type or format of the question. |
+| `time_limit_sec` | INTEGER | no | | Allowed answering time, in seconds. |
+| `difficulty` | STRING(10) | no | | Difficulty level assigned to the question. |
+
+### `revivals`
+
+| Column | Type | Null | Keys and rules | Description |
+|---|---|---|---|---|
+| `id` | INTEGER | unspecified | PK; Auto increment | Unique identifier for the revival record. |
+| `aid_request_id` | INTEGER | no | FK → aid_requests.id | Aid request associated with the revival. |
+| `aiding_participant_id` | INTEGER | no | FK → participants.id | Participant providing assistance in the revival. |
+| `outcome` | INTEGER | no | | Numeric value recording the revival outcome. |
+| `revival_cost` | INTEGER | no | | Cost associated with the revival. |
+| `points_before_revival` | INTEGER | no | | Participant's points before the revival was processed. |
+| `points_retained` | INTEGER | no | | Points retained after the revival. |
+| `points_transferred` | INTEGER | no | | Points transferred as part of the revival. |
+| `processed_at` | DATE | no | | Date and time when the revival was processed. |
+
+### `seat`
+
+| Column | Type | Null | Keys and rules | Description |
+|---|---|---|---|---|
+| `id` | INTEGER | unspecified | PK; Auto increment | Unique identifier for the seat record. |
+| `game` | INTEGER | no | FK → game_sessions.id | Game session associated with the seat. |
+| `user_id` | INTEGER | no | FK → users.user_id | User assigned to the seat. |
+| `nickname` | STRING(30) | no | | Nickname displayed for the user. |
+| `score` | INTEGER | no | | Score recorded for the user in the game. |
+| `seat_number` | INTEGER | yes | | Assigned seat number, when available. |
+| `joined_at` | DATE | no | | Date and time when the user joined the game. |
+
+### `users`
+
+| Column | Type | Null | Keys and rules | Description |
+|---|---|---|---|---|
+| `user_id` | INTEGER | unspecified | PK; Auto increment | Unique identifier for the user account. |
+| `school_id` | STRING(30) | no | UNIQUE | Unique school identification number assigned to the user. |
+| `full_name` | STRING(100) | no | | User's complete name. |
+| `email` | STRING(100) | no | UNIQUE | User's unique email address. |
+| `role` | STRING(20) | no | | User's assigned role and access level in the application. |
+| `created_at` | DATE | no | | Date and time when the user account was created. |
+| `password_hash` | STRING(60) | yes | | Hashed password used for account authentication. |
