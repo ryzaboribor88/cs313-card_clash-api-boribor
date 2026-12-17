@@ -8,6 +8,7 @@ function toJson(questionSet) {
     title: questionSet.title,
     subject: questionSet.subject,
     is_public: questionSet.is_public,
+    cover_url: questionSet.cover_url,
     host_id: questionSet.host_id,
     created_at: questionSet.created_at,
   };
@@ -24,7 +25,7 @@ async function list(req, res) {
 }
 
 async function get(req, res) {
-  const { id } = matchedData(req);
+  const { id } = matchedData(req, { locations: ['params'] });
   const questionSet = await questionSetService.get(id, req.user);
   res.status(200).json(toJson(questionSet));
 }
@@ -42,10 +43,16 @@ async function update(req, res) {
   res.status(200).json(toJson(questionSet));
 }
 
+async function uploadCover(req, res) {
+  const { id } = matchedData(req, { locations: ['params'] });
+  const questionSet = await questionSetService.uploadCover(id, req.file, req.user);
+  res.status(200).json(toJson(questionSet));
+}
+
 async function remove(req, res) {
   const { id } = matchedData(req);
   await questionSetService.remove(id, req.user);
   res.status(204).end();
 }
 
-module.exports = { list, get, create, update, remove };
+module.exports = { list, get, create, update, uploadCover, remove };

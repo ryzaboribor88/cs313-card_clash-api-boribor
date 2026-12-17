@@ -5,6 +5,7 @@ const router = Router();
 const sessionController = require('../controllers/session.controller');
 const playerController = require('../controllers/player.controller');
 const validate = require('../middlewares/validate');
+const requireUser = require('../middlewares/require-user');
 const {
   createSessionRules,
   codeRules,

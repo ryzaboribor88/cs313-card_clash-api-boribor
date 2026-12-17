@@ -17,7 +17,7 @@ function forbidden() {
 }
 
 function isAdmin(user) {
-  return user && user.role === 'ADMIN';
+  return user && user.role.toUpperCase() === 'ADMIN';
 }
 
 function canView(qs, user) {
@@ -33,8 +33,8 @@ async function list(user, query = {}) {
   const limit = query.limit || 10;
   const sort = query.sort || 'id';
   const order = query.order || 'asc';
-  const { limit: pageLimit, offset } = toOffset({ page, limit });
 
+  const { limit: pageLimit, offset } = toOffset({ page, limit });
   const options = { limit: pageLimit, offset, sort, order };
 
   const result = isAdmin(user)
@@ -59,16 +59,29 @@ async function update(id, changes, user) {
   const qs = await repo.findById(id);
   if (!qs) throw notFound();
   if (!isAdmin(user) && qs.host_id !== user.user_id) throw forbidden();
+
   const { host_id, ...safeChanges } = changes;
   return repo.update(qs, safeChanges);
+}
+
+async function uploadCover(id, file, user) {
+  const qs = await repo.findById(id);
+  if (!qs) throw notFound();
+  if (!isAdmin(user) && qs.host_id !== user.user_id) throw forbidden();
+
+  qs.cover_url = `/uploads/covers/${file.filename}`;
+  await qs.save();
+
+  return qs;
 }
 
 async function remove(id, user) {
   const qs = await repo.findById(id);
   if (!qs) throw notFound();
   if (!isAdmin(user) && qs.host_id !== user.user_id) throw forbidden();
+
   await repo.remove(qs);
   return { message: 'deleted' };
 }
 
-module.exports = { list, get, create, update, remove };
+module.exports = { list, get, create, update, uploadCover, remove };

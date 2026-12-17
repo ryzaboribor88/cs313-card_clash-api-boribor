@@ -9,6 +9,7 @@ const QuestionSet = sequelize.define('QuestionSet', {
   subject: { type: DataTypes.STRING(50), allowNull: true },
   grade_level: { type: DataTypes.STRING(30), allowNull: true },
   is_public: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+  cover_url: { type: DataTypes.STRING(255), allowNull: true },
 }, {
   tableName: 'question_sets',
   timestamps: true,
