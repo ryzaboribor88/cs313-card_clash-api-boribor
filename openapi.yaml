@@ -1,0 +1,831 @@
+
+openapi: 3.0.3
+info:
+  title: Card Clash API
+  version: 1.0.0
+  description: >
+    Card Clash is a competitive educational card game where players or teams
+    choose from a continuous card path, answer questions, discover hidden
+    Power Cards, manage HP, and use strategy to achieve the highest score
+    before time runs out. Implements Hub Contract v1.3. Every error answers
+    with an error object containing a code and message.
+
+    Log in with POST /auth/login, then click Authorize and paste the token.
+  contact:
+    name: ryzaboribor88
+
+servers:
+  - url: /api/v1
+    description: Card Clash API
+
+tags:
+  - name: Hub Contract
+    description: Endpoints used by the Library Game Hub
+  - name: Accounts
+    description: Registration and authentication
+  - name: Users
+    description: Administrator user management
+  - name: Question Sets
+    description: Host question-set management
+  - name: Sessions
+    description: Game lobby and session management
+  - name: Players
+    description: Session player management
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    hubKey:
+      type: apiKey
+      in: header
+      name: X-Hub-Key
+
+  responses:
+    BadRequest:
+      description: Invalid request or validation error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Unauthorized:
+      description: Authentication is required or credentials are invalid
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Forbidden:
+      description: The authenticated user is not allowed to perform this action
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFound:
+      description: The requested resource was not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Conflict:
+      description: The request conflicts with the current resource state
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details:
+              type: array
+              items:
+                type: object
+                properties:
+                  field:
+                    type: string
+                  message:
+                    type: string
+
+    User:
+      type: object
+      properties:
+        user_id:
+          type: integer
+          example: 1
+        school_id:
+          type: string
+          example: "2099-0001"
+        full_name:
+          type: string
+          example: Maria Ong
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum: [PLAYER, HOST, ADMIN]
+        created_at:
+          type: string
+          format: date-time
+
+    Meta:
+      type: object
+      properties:
+        page:
+          type: integer
+        limit:
+          type: integer
+        total:
+          type: integer
+        pages:
+          type: integer
+
+    QuestionSet:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+          example: Module 1 Test Questions
+        subject:
+          type: string
+          nullable: true
+        is_public:
+          type: boolean
+        cover_url:
+          type: string
+          nullable: true
+        host_id:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+
+    Session:
+      type: object
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+          pattern: '^\d{6}$'
+          example: "123456"
+        question_set_id:
+          type: integer
+        host_id:
+          type: integer
+        mode:
+          type: string
+          example: SOLO
+        status:
+          type: string
+          enum: [LOBBY, RUNNING, CLOSED]
+        current_question_index:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+
+    Player:
+      type: object
+      properties:
+        id:
+          type: integer
+        player_id:
+          type: integer
+        nickname:
+          type: string
+        score:
+          type: integer
+        rejoined:
+          type: boolean
+
+paths:
+  /health:
+    get:
+      tags: [Hub Contract]
+      summary: Check API and database health
+      responses:
+        "200":
+          description: API and database are available
+          content:
+            application/json:
+              example:
+                status: ok
+                service: card-clash-api
+                version: 1.0.0
+                database: up
+        "503":
+          description: Database unavailable
+
+  /game-info:
+    get:
+      tags: [Hub Contract]
+      summary: Get Card Clash game information
+      responses:
+        "200":
+          description: Game information
+          content:
+            application/json:
+              example:
+                slug: card-clash
+                name: Card Clash
+                team: Group 2 (3-2)
+                developer: ryzaboribor88
+                description: A competitive educational card game.
+                min_players: 1
+                max_players: 30
+                version: 1.0.0
+
+  /results:
+    get:
+      tags: [Hub Contract]
+      summary: Retrieve finished games and player rankings
+      security:
+        - hubKey: []
+      parameters:
+        - name: since
+          in: query
+          description: Return games ended after this date and time
+          schema:
+            type: string
+            format: date-time
+      responses:
+        "200":
+          description: Finished games, players, and podium
+          content:
+            application/json:
+              example:
+                game: card-clash
+                developer: ryzaboribor88
+                generated_at: "2026-12-17T10:00:00.000Z"
+                results: []
+        "400":
+          description: Invalid since date
+        "401":
+          description: Missing or invalid X-Hub-Key
+
+  /auth/register:
+    post:
+      tags: [Accounts]
+      summary: Register a PLAYER account
+      description: The role is assigned by the server.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [school_id, full_name, email, password]
+              properties:
+                school_id:
+                  type: string
+                  pattern: '^\d{4}-\d{4}$'
+                full_name:
+                  type: string
+                  minLength: 2
+                  maxLength: 100
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 8
+                  maxLength: 72
+      responses:
+        "201":
+          description: Account created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: "#/components/schemas/User"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+
+  /auth/login:
+    post:
+      tags: [Accounts]
+      summary: Log in with school ID and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [school_id, password]
+              properties:
+                school_id:
+                  type: string
+                password:
+                  type: string
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              example:
+                token: JWT_TOKEN
+                token_type: Bearer
+                expires_in: 1h
+                user:
+                  user_id: 1
+                  school_id: "2099-0001"
+                  full_name: Maria Ong
+                  email: maria@example.com
+                  role: HOST
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          description: Invalid credentials
+
+  /auth/me:
+    get:
+      tags: [Accounts]
+      summary: Get the authenticated account
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Current account
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /users:
+    get:
+      tags: [Users]
+      summary: List all users
+      description: Administrator access only.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              example:
+                users: []
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /users/{id}/role:
+    patch:
+      tags: [Users]
+      summary: Change a user's role
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              properties:
+                role:
+                  type: string
+                  enum: [PLAYER, HOST, ADMIN]
+      responses:
+        "200":
+          description: User role updated
+          content:
+            application/json:
+              example:
+                user:
+                  user_id: 2
+                  school_id: "2099-0002"
+                  full_name: Juan Cruz
+                  email: juan@example.com
+                  role: HOST
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+
+  /question-sets:
+    get:
+      tags: [Question Sets]
+      summary: List question sets with pagination and sorting
+      description: HOST or ADMIN access.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [id, title, subject, created_at]
+        - name: order
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+      responses:
+        "200":
+          description: Paginated question sets
+          content:
+            application/json:
+              example:
+                data: []
+                meta:
+                  page: 1
+                  limit: 10
+                  total: 0
+                  pages: 0
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+    post:
+      tags: [Question Sets]
+      summary: Create a question set
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title:
+                  type: string
+                  minLength: 3
+                  maxLength: 100
+                subject:
+                  type: string
+                  maxLength: 50
+                  nullable: true
+                is_public:
+                  type: boolean
+      responses:
+        "201":
+          description: Question set created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuestionSet"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /question-sets/{id}:
+    get:
+      tags: [Question Sets]
+      summary: Get a question set by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "200":
+          description: Question set details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuestionSet"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+    patch:
+      tags: [Question Sets]
+      summary: Update a question set
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  minLength: 3
+                  maxLength: 100
+                subject:
+                  type: string
+                  maxLength: 50
+                  nullable: true
+                is_public:
+                  type: boolean
+      responses:
+        "200":
+          description: Updated question set
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuestionSet"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+    delete:
+      tags: [Question Sets]
+      summary: Delete a question set
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "204":
+          description: Question set deleted
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /question-sets/{id}/cover:
+    post:
+      tags: [Question Sets]
+      summary: Upload a question set cover image
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [cover]
+              properties:
+                cover:
+                  type: string
+                  format: binary
+                  description: PNG or JPEG image, maximum 1 MB
+      responses:
+        "200":
+          description: Cover uploaded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuestionSet"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "413":
+          description: File exceeds 1 MB
+
+  /sessions:
+    post:
+      tags: [Sessions]
+      summary: Create a game session lobby
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question_set_id]
+              properties:
+                question_set_id:
+                  type: integer
+                  minimum: 1
+                mode:
+                  type: string
+                  example: SOLO
+      responses:
+        "201":
+          description: Session lobby created
+          content:
+            application/json:
+              example:
+                data:
+                  id: 1
+                  code: "123456"
+                  question_set_id: 1
+                  host_id: 1
+                  mode: SOLO
+                  status: LOBBY
+                  current_question_index: 0
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /sessions/{code}:
+    get:
+      tags: [Sessions]
+      summary: Get a session by its six-digit code
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^\d{6}$'
+      responses:
+        "200":
+          description: Session details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Session"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+    patch:
+      tags: [Sessions]
+      summary: Update the session status
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^\d{6}$'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [RUNNING, CLOSED]
+      responses:
+        "200":
+          description: Session status updated
+          content:
+            application/json:
+              example:
+                data:
+                  id: 1
+                  code: "123456"
+                  status: RUNNING
+                  started_at: "2026-12-17T10:00:00.000Z"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+
+  /sessions/{code}/players:
+    post:
+      tags: [Players]
+      summary: Join a session as a player
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^\d{6}$'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nickname]
+              properties:
+                nickname:
+                  type: string
+                  minLength: 2
+                  maxLength: 24
+      responses:
+        "201":
+          description: Player joined
+          content:
+            application/json:
+              example:
+                data:
+                  player_id: 1
+                  nickname: Player One
+                  rejoined: false
+        "200":
+          description: Existing player rejoined
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+
+    get:
+      tags: [Players]
+      summary: List players in a session
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^\d{6}$'
+      responses:
+        "200":
+          description: Session players
+          content:
+            application/json:
+              example:
+                data:
+                  - id: 1
+                    nickname: Player One
+                    score: 0
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
