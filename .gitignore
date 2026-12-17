@@ -18,3 +18,4 @@ coverage/
 # uploaded files
 uploads/*/*
 !uploads/*/.gitkeep
+coverage/
